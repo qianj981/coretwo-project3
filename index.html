@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en" style="background:#1a2030">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>NightEcho</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Bitcount+Prop+Double+Ink&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body style="background:#1a2030">
+
+<div class="grain"></div>
+
+<!-- ════ SIDEBAR ════ -->
+<nav class="sidebar" id="sidebar">
+
+  <div class="sidebar-star-spacer"></div>
+  <ul class="nav-links">
+    <li><a href="#" class="nav-item active" data-page="feed" onclick="goTo('feed',this)">Tonight's Echoes</a></li>
+    <li><a href="#" class="nav-item" data-page="compose"  onclick="goTo('compose',this)">Post New</a></li>
+    <li><a href="#" class="nav-item" data-page="diary"    onclick="goTo('diary',this)">My Diary</a></li>
+    <li><a href="#" class="nav-item" data-page="kit"      onclick="goTo('kit',this)">Kit</a></li>
+    <li><a href="#" class="nav-item" data-page="profile"  onclick="goTo('profile',this)">Profile</a></li>
+  </ul>
+  <div class="sidebar-bottom">
+    <span class="blink-dot"></span><span id="sb-online">247 drifting tonight</span>
+  </div>
+</nav>
+<div class="overlay hidden" id="overlay" onclick="toggleSidebar()"></div>
+
+<header class="topbar">
+  <div class="star-toggle" id="star-toggle" onclick="toggleSidebar()" role="button" tabindex="0" aria-label="menu">
+    <svg viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg" fill="none">
+      <path d="M14 2 C14.8 8.5 19.5 13.2 26 14 C19.5 14.8 14.8 19.5 14 26 C13.2 19.5 8.5 14.8 2 14 C8.5 13.2 13.2 8.5 14 2 Z" stroke="#8a96aa" stroke-width="1.3" stroke-linejoin="round"/>
+    </svg>
+  </div>
+  <span id="topbar-title"></span>
+  <button class="avatar-btn" onclick="goTo('profile', document.querySelector('[data-page=profile]'))">
+    <div class="mini-avatar" id="mini-avatar"></div>
+  </button>
+</header>
+
+<!-- ════ PAGES ════ -->
+<main class="stage">
+
+  <!-- FEED -->
+  <section class="page visible" id="page-feed">
+    <div class="page-hero">
+      <h1 class="page-heading">Tonight's Echoes</h1>
+      <p class="page-sub">Anonymous, real, unfiltered.</p>
+    </div>
+    <div class="feed-online-badge" id="feed-online-badge">
+      <span class="blink-dot"></span><span id="feed-online-count">247 drifting tonight</span>
+    </div>
+    <div class="search-wrap">
+      <span class="search-icon">⌕</span>
+      <input type="text" id="feed-search" placeholder="Search…" oninput="feedSearchFilter()"/>
+    </div>
+    <div class="filter-chips" id="feed-chips">
+      <button class="chip active" onclick="feedFilter('all',this)">All</button>
+      <button class="chip" data-tag="Anxiety"    onclick="feedFilter('Anxiety',this)">#Anxiety</button>
+      <button class="chip" data-tag="Loneliness" onclick="feedFilter('Loneliness',this)">#Loneliness</button>
+      <button class="chip" data-tag="Burnout"    onclick="feedFilter('Burnout',this)">#Burnout</button>
+      <button class="chip" data-tag="Sadness"    onclick="feedFilter('Sadness',this)">#Sadness</button>
+      <button class="chip" data-tag="Lost"       onclick="feedFilter('Lost',this)">#Lost</button>
+    </div>
+    <div class="post-stream" id="feed-stream"></div>
+  </section>
+
+  <!-- BROWSE -->
+  <section class="page" id="page-browse">
+    <div class="page-hero">
+      <h1 class="page-heading">Resonance Wall</h1>
+      <p class="page-sub">Find people who felt what you feel.</p>
+    </div>
+    <div class="search-wrap">
+      <span class="search-icon">⌕</span>
+      <input type="text" id="browse-search" placeholder="Search a feeling, a tag, a word…" oninput="browseFilter()"/>
+    </div>
+    <div class="tag-cloud" id="tag-cloud"></div>
+    <div class="post-stream" id="browse-stream"></div>
+  </section>
+
+  <!-- COMPOSE -->
+  <section class="page" id="page-compose">
+    <div class="page-hero">
+      <h1 class="page-heading">New Echo</h1>
+    </div>
+    <div class="compose-card">
+
+      <!-- Mood chips -->
+      <div class="compose-row">
+        <label class="clabel">Mood</label>
+        <div class="etag-row" id="compose-etags">
+          <button class="etag t-purple selected" data-v="Anxiety"    onclick="pickTag(this)">Anxiety</button>
+          <button class="etag t-teal"            data-v="Loneliness" onclick="pickTag(this)">Loneliness</button>
+          <button class="etag t-amber"           data-v="Burnout"    onclick="pickTag(this)">Burnout</button>
+          <button class="etag t-pink"            data-v="Sadness"    onclick="pickTag(this)">Sadness</button>
+          <button class="etag t-coral"           data-v="Anger"      onclick="pickTag(this)">Anger</button>
+          <button class="etag t-slate"           data-v="Lost"       onclick="pickTag(this)">Lost</button>
+        </div>
+      </div>
+
+      <!-- What Happened -->
+      <div class="compose-row">
+        <label class="compose-section-label" onclick="toggleSection('body')">
+          <span class="compose-dot dot-rose" id="dot-body"></span>
+          What Happened?
+        </label>
+        <div class="compose-section" id="section-body">
+          <div class="textarea-wrap">
+            <textarea id="c-body" maxlength="350" placeholder="Type freely. This space is yours.&#10;&#10;No likes, no followers, no performance." oninput="updateCount('c-body','count-body',350)"></textarea>
+            <span class="char-count" id="count-body">0/350</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kit -->
+      <div class="compose-row">
+        <label class="compose-section-label" onclick="toggleSection('tip')">
+          <span class="compose-dot dot-muted" id="dot-tip"></span>
+          Kit
+        </label>
+        <div class="compose-section" id="section-tip">
+          <div class="textarea-wrap">
+            <textarea id="c-tip" maxlength="100" placeholder="What coping tip helped you get through tonight?" oninput="updateCount('c-tip','count-tip',100)"></textarea>
+            <span class="char-count" id="count-tip">0/100</span>
+          </div>
+          <div class="img-upload-row">
+            <label class="img-upload-btn">
+              📷 Add photo
+              <input type="file" id="tip-img-input" accept="image/*" style="display:none" onchange="handleTipImageUpload(this)"/>
+            </label>
+            <div class="img-upload-preview" id="tip-img-preview"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Post To -->
+      <div class="compose-row compose-postto">
+        <span class="clabel-inline">Post To</span>
+        <label class="ropt-new">
+          <input type="radio" name="audience" value="public" checked onchange="updatePostTo()"/>
+          <span class="radio-dot dot-rose"></span>
+          <span>Public</span>
+        </label>
+        <label class="ropt-new">
+          <input type="radio" name="audience" value="diary" onchange="updatePostTo()"/>
+          <span class="radio-dot dot-muted"></span>
+          <span class="ropt-diary">My Diary</span>
+        </label>
+      </div>
+
+      <button class="release-btn" onclick="submitPost()">Publish</button>
+    </div>
+  </section>
+
+  <!-- DIARY -->
+  <section class="page" id="page-diary">
+    <div class="diary-toolbar">
+      <h1 class="page-heading" style="margin:0">My Diary</h1>
+      <div class="diary-view-toggle">
+        <button class="dvt active" id="dvt-timeline" onclick="setDiaryView('timeline')">Timeline</button>
+        <button class="dvt"        id="dvt-book"     onclick="setDiaryView('book')">Book</button>
+      </div>
+    </div>
+    <div id="diary-timeline">
+      <div class="empty-state hidden" id="diary-tl-empty">
+        <span class="empty-glyph">◫</span>
+        <p>Nothing here yet.<br/>Post to "My diary only" to fill these pages.</p>
+      </div>
+      <div id="diary-tl-stream"></div>
+    </div>
+    <div id="diary-book" class="hidden">
+      <div class="book-wrap">
+        <div class="book">
+          <div class="book-spine"></div>
+          <div class="book-page" id="book-page-left">
+            <div class="page-num left-num" id="left-num">1</div>
+            <div class="page-date" id="left-date"></div>
+            <div class="page-content" id="left-content"></div>
+            <div class="sticker-layer" id="left-stickers"></div>
+          </div>
+          <div class="book-page right" id="book-page-right">
+            <div class="page-num right-num" id="right-num">2</div>
+            <div class="page-date" id="right-date"></div>
+            <div class="page-content" id="right-content"></div>
+            <div class="sticker-layer" id="right-stickers"></div>
+          </div>
+        </div>
+        <div class="book-nav">
+          <button class="bnav" onclick="bookPrev()" id="bnav-prev">← Prev</button>
+          <span class="book-counter" id="book-counter">1 / 1</span>
+          <button class="bnav" onclick="bookNext()" id="bnav-next">Next →</button>
+        </div>
+      </div>
+      <div class="sticker-tray">
+        <div class="sticker-tray-label">Add sticker to page</div>
+        <div class="sticker-shelf" id="sticker-shelf"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROFILE -->
+  <section class="page" id="page-profile">
+    <div class="page-hero">
+      <h1 class="page-heading">Profile</h1>
+    </div>
+
+    <!-- User card -->
+    <div class="profile-card">
+      <div class="profile-top">
+        <div class="profile-avatar" id="profile-avatar"></div>
+        <div class="profile-info">
+          <div class="profile-name-row">
+            <span class="profile-name" id="profile-name" onclick="editName()">the3amcat</span>
+            <button class="profile-edit-btn" onclick="editName()">✎</button>
+          </div>
+          <div class="profile-handle" id="profile-handle">@the3amcat</div>
+        </div>
+      </div>
+
+      <!-- Color picker -->
+      <div class="profile-color-section">
+        <div class="profile-color-label">Choose your color</div>
+        <div class="color-swatch-row" id="color-swatches"></div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="profile-stats">
+      <div class="pstat">
+        <span class="pn" id="ps-echoes">0</span>
+        <span class="pl" style="color:var(--teal)">Echos</span>
+      </div>
+      <div class="pstat">
+        <span class="pn" id="ps-hugs">0</span>
+        <span class="pl" style="color:var(--text2)">Hugs Given</span>
+      </div>
+      <div class="pstat">
+        <span class="pn" id="ps-kits">0</span>
+        <span class="pl" style="color:var(--rose)">Kits</span>
+      </div>
+    </div>
+
+    <!-- Saved kits -->
+    <div class="profile-section-label">My Saved Kits</div>
+    <div class="saved-kits-list" id="saved-kits-list"></div>
+  </section>
+
+  <!-- SURVIVAL KIT -->
+  <section class="page" id="page-kit">
+    <div class="page-hero">
+      <h1 class="page-heading">Kit</h1>
+      <p class="page-sub">Coping tips from those who made it thdrough.</p>
+    </div>
+    <div class="search-wrap">
+      <span class="search-icon">⌕</span>
+      <input type="text" id="kit-search" placeholder="Search tips…" oninput="kitSearchFilter()"/>
+    </div>
+    <div class="kit-grid" id="kit-grid"></div>
+  </section>
+
+</main>
+
+<div id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
